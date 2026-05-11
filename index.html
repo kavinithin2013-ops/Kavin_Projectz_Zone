@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kavin Projectz Zone</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#000;
+color:#fff;
+padding:20px;
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:none;
+border-radius:10px;
+background:#222;
+color:#fff;
+}
+
+button{
+padding:10px;
+border:none;
+border-radius:10px;
+background:linear-gradient(45deg,#ff0000,#b026ff);
+color:white;
+cursor:pointer;
+margin-top:5px;
+}
+
+.card{
+background:#111;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>Kavin Projectz Zone</h2>
+
+<!-- ADMIN LOGIN -->
+<div id="loginBox">
+<h3>Admin Login</h3>
+<input id="u" placeholder="Username">
+<input id="p" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminBox" style="display:none;">
+
+<h3>Upload Project</h3>
+
+<input id="name" placeholder="Project Name">
+<textarea id="comp" placeholder="Components (max 20 lines)"></textarea>
+<textarea id="code" placeholder="Code (1000+ lines)"></textarea>
+
+<button onclick="save()">Upload</button>
+
+</div>
+
+<hr>
+
+<h3>Projects</h3>
+<div id="container"></div>
+
+<script>
+
+const API = "https://sheetdb.io/api/v1/ccavvewimqpo8";
+
+/* LOGIN */
+function login(){
+let u=document.getElementById("u").value;
+let p=document.getElementById("p").value;
+
+if(u==="admin" && p==="kpz2026"){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("adminBox").style.display="block";
+loadProjects();
+}else{
+alert("Wrong login");
+}
+}
+
+/* SAVE */
+async function save(){
+
+let name=document.getElementById("name").value;
+let comp=document.getElementById("comp").value;
+let code=document.getElementById("code").value;
+
+if(comp.split("\n").length>20){
+alert("Max 20 lines components");
+return;
+}
+
+await fetch(API,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+data:{name,comp,code}
+})
+});
+
+alert("Uploaded!");
+loadProjects();
+
+}
+
+/* LOAD */
+async function loadProjects(){
+
+let res=await fetch(API);
+let data=await res.json();
+
+container.innerHTML="";
+
+data.forEach((p,i)=>{
+
+container.innerHTML+=`
+<div class="card">
+<h3>${p.name}</h3>
+<p>${p.comp.replace(/\n/g,"<br>")}</p>
+<button onclick="openProject(${i})">OPEN</button>
+</div>
+`;
+
+});
+
+}
+
+/* OPEN */
+async function openProject(i){
+
+let res=await fetch(API);
+let data=await res.json();
+
+let p=data[i];
+
+let win=window.open();
+
+win.document.write(`
+<html>
+<body style="background:#000;color:#fff;font-family:Arial;padding:20px;">
+<h1>${p.name}</h1>
+<h3>Components</h3>
+<div>${p.comp.replace(/\n/g,"<br>")}</div>
+<h3>Code</h3>
+<pre>${p.code}</pre>
+</body>
+</html>
+`);
+
+}
+
+loadProjects();
+
+</script>
+
+</body>
+</html>
